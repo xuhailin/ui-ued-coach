@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>粒子实验室 · Particle Lab · UI/UED Coach</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/site-rail.css" />
+    <link rel="stylesheet" href="./assets/particle-lab.css" />
+    <script src="./assets/site-rail.js"></script>
+  </head>
+  <body data-page="particle-lab">
+    <main class="pl-stage" id="pl-stage">
+      <!-- Dual rendering surface: Canvas2D for trail/field/life/audio modes, WebGL for 36k 3D morphing -->
+      <canvas class="pl-canvas" id="pl-canvas-2d" aria-label="2D 粒子画布"></canvas>
+      <canvas class="pl-canvas is-hidden" id="pl-canvas-gl" aria-label="3D WebGL 粒子画布"></canvas>
+      <div class="pl-vignette" aria-hidden="true"></div>
+
+      <!-- Top Floating Navigation & Action Bar -->
+      <header class="pl-topbar" id="pl-topbar">
+        <nav class="pl-mode-tabs" id="pl-mode-tabs" aria-label="粒子实验模式">
+          <button type="button" class="pl-tab is-active" data-mode="silk" aria-pressed="true">
+            <span class="pl-tab-num">01</span>
+            <span class="pl-tab-label">丝绸流场</span>
+          </button>
+          <button type="button" class="pl-tab" data-mode="physarum" aria-pressed="false">
+            <span class="pl-tab-num">02</span>
+            <span class="pl-tab-label">黏菌生命</span>
+          </button>
+          <button type="button" class="pl-tab" data-mode="life" aria-pressed="false">
+            <span class="pl-tab-num">03</span>
+            <span class="pl-tab-label">粒子生命</span>
+          </button>
+          <button type="button" class="pl-tab" data-mode="morph3d" aria-pressed="false">
+            <span class="pl-tab-num">04</span>
+            <span class="pl-tab-label">3D 形态变形</span>
+          </button>
+          <button type="button" class="pl-tab" data-mode="audio" aria-pressed="false">
+            <span class="pl-tab-num">05</span>
+            <span class="pl-tab-label">声画联动</span>
+          </button>
+        </nav>
+
+        <div class="pl-top-actions">
+          <button type="button" class="pl-icon-btn" id="pl-btn-pause" title="暂停 / 继续 (Space)" aria-label="暂停或继续">
+            <svg class="pl-ico-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M8 5v14M16 5v14" />
+            </svg>
+            <svg class="pl-ico-play" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+            <span>暂停</span>
+          </button>
+          <button type="button" class="pl-icon-btn" id="pl-btn-reset" title="重置当前画布 (R)" aria-label="重置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>重置</span>
+          </button>
+          <button type="button" class="pl-icon-btn is-active" id="pl-btn-panel" title="展开 / 收起参数面板 (C)" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+              <circle cx="9" cy="7" r="2" fill="currentColor" />
+              <circle cx="15" cy="12" r="2" fill="currentColor" />
+              <circle cx="11" cy="17" r="2" fill="currentColor" />
+            </svg>
+            <span>调参</span>
+          </button>
+          <button type="button" class="pl-icon-btn" id="pl-btn-zen" title="沉浸模式 (H)" aria-label="沉浸模式">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Zen Exit Button -->
+      <button type="button" class="pl-zen-exit" id="pl-zen-exit" hidden>
+        退出沉浸 (H)
+      </button>
+
+      <!-- Right Floating Control Drawer -->
+      <aside class="pl-panel" id="pl-panel" aria-label="粒子参数控制">
+        <div class="pl-panel-head">
+          <div>
+            <p class="pl-panel-kicker" id="pl-panel-kicker">01 · CURL NOISE FLOW</p>
+            <h2 class="pl-panel-title" id="pl-panel-title">丝绸流场</h2>
+          </div>
+          <span class="pl-badge" id="pl-engine-badge">CANVAS 2D</span>
+        </div>
+
+        <div class="pl-panel-section">
+          <div class="pl-label-row">
+            <span>调色盘 · Palette</span>
+          </div>
+          <div class="pl-palette-grid" id="pl-palette-grid"></div>
+        </div>
+
+        <div class="pl-panel-body" id="pl-panel-controls"></div>
+      </aside>
+
+      <!-- Bottom-Left Caption & Telemetry -->
+      <section class="pl-caption" id="pl-caption" aria-live="polite">
+        <div class="pl-caption-meta">
+          <span class="pl-cap-tag" id="pl-cap-tag">01 / 05 · CURL NOISE</span>
+          <span class="pl-cap-dot" aria-hidden="true">·</span>
+          <span class="pl-cap-stat" id="pl-stat-count">5,000 粒子</span>
+          <span class="pl-cap-dot" aria-hidden="true">·</span>
+          <span class="pl-cap-stat" id="pl-stat-fps">60 FPS</span>
+        </div>
+        <h1 class="pl-caption-title" id="pl-cap-title">丝绸流场</h1>
+        <p class="pl-caption-desc" id="pl-cap-desc">
+          无散度旋度噪声驱动的丝绸光丝与帧反馈拖尾。移动指针制造旋涡，点击释放冲击波。
+        </p>
+      </section>
+    </main>
+
+    <script src="./assets/particle-lab.js"></script>
+  </body>
+</html>

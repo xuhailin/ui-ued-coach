@@ -1,82 +1,37 @@
-# UI/UED Coach Workspace
+# 视觉提示词图录
 
-This workspace is a lightweight home for a 14-day UI/UED training track aimed at frontend developers.
+这里收藏值得反复看的视觉效果，以及描写它们的提示词，尤其偏爱可以亲手拨动、随滚动变形的粒子作品。看到喜欢的一幕，可以先玩一遍，再读提示词，看哪句话说出了它的形状、动作和节奏。
 
-## Purpose
+[浏览线上图录](https://xuhailin.github.io/ui-ued-coach/)
 
-- Keep the daily coaching plan in one place
-- Store practice records and feedback
-- Accumulate page analysis notes and design judgment over time
+## 从《光的回声》开始
 
-## Content Boundary
+向下滚动，初潮的浪脊压低成鲸背，进入「潜游」。鲸身舒展成「花信」的重瓣光花，最后一瓣落入「余晖」的水面，金色倒影被涟漪切开。试着在浪尖划过，再在水面轻点一次。两处都在回应指尖，光的走向却各有不同。
 
-This repository contains personal learning material. Company environments, internal services, business table structures, and work troubleshooting belong in the company work-base. Check ownership before adding a card, and remove its generated index entries when moving it out.
+可用侧边节点回看任意一幕。右上角「提示词」复制的是整部作品的四幕描述。[本地体验《光的回声》](http://localhost:4173/docs/light-echo.html)
 
-## Structure
+## 挑一个效果玩
 
-- `AGENTS.md`: working rules for the coaching thread
-- `docs/index.html`: local homepage and GitHub Pages entry
-- `docs/motion-lab.html`: creative motion prompt dashboard and module prototype
-- `docs/assets/motion-lab.js`: runtime module catalog and preview routing
-- `docs/data/coco-motion.js`: shared collection for the project skill and Motion Lab
-- `docs/data/motion-modules.json`: earlier prototype data
-- `docs/plans/14-day-outline.md`: the 14-day topic map
-- `docs/journal/`: daily training notes, submissions, and feedback
-- `docs/references/`: design specifications
-- `docs/templates/day-note-template.md`: reusable note template
-- `scripts/generate_site_index.py`: regenerate the site data after updating day notes or design specifications
+| 入口（本地预览） | 可以试什么 | 提示词与参考 |
+| --- | --- | --- |
+| [动效展台](http://localhost:4173/docs/motion-lab.html#coco) | 在同一页操作三维粒子变形、点击冲击波、路径点亮等小样 | 展开卡片的「提示词与实现」，可单独复制这个效果的提示词 |
+| [粒子实验室](http://localhost:4173/docs/particle-lab.html) | 在丝绸流场里拨出旋涡，给黏菌画食物，改写粒子间的吸引力，让三维形态重组，或用声音驱动星云 | 五种模式各有独立链接和可调参数，目前还没有按模式复制提示词的入口 |
+| [灵感首页](http://localhost:4173/docs/) | 按分类翻阅网站、应用和作品集，回看收藏它们的理由 | [风格图谱](http://localhost:4173/docs/style-atlas.html)、[色卡](http://localhost:4173/docs/color-palettes.html)和[字体预览](http://localhost:4173/docs/fonts.html)可用来对照画面的构图、配色和用字 |
 
-## Usage
+如果喜欢《光的回声》里的光丝，可以接着玩[丝绸流场](http://localhost:4173/docs/particle-lab.html#silk)，看光丝如何跟随手势卷起。如果喜欢浪与鲸之间的连续变化，可以打开 [3D 形态变形](http://localhost:4173/docs/particle-lab.html#morph3d)，观察另一种散开再重组的节奏。
 
-1. Open the current day note or create a new one from the template.
-2. Write the day's goal, exercise output, and review answers.
-3. Add coach feedback and next action before moving on.
-4. Run `python3 scripts/generate_site_index.py` to refresh the document index.
-5. Use `docs/motion-lab.html` for motion prompt experiments when the work shifts from daily notes to interactive prototypes.
+## 本地预览与检索
 
-## Local Preview
-
-1. Run `python3 -m http.server 4173` from the repository root.
-2. Open `http://localhost:4173/docs/`.
-
-## GitHub Pages
-
-This project is already configured to publish directly with GitHub Pages.
-
-Current Pages configuration:
-
-- Published site: <https://xuhailin.github.io/ui-ued-coach/>
-- Source branch: `main`
-- Source folder: `/docs`
-- Site entry: `docs/index.html`
-- Deployment workflow: GitHub's automatic `pages-build-deployment`
-
-When local changes are ready to publish:
-
-1. Commit the changed files.
-2. Push to `origin/main`.
-3. GitHub Pages will automatically run `pages-build-deployment` and publish the latest `/docs` content.
-
-## GitHub Actions
-
-GitHub Actions is enabled for this repository. There is no custom project CI workflow yet under `.github/workflows/`; the only active workflow is GitHub Pages' automatic `pages-build-deployment`.
-
-That means the site deployment is working, but pushes will not run extra checks such as linting, tests, or index validation unless a custom workflow is added later.
-
-## Current Status
-
-- Day 1 has been initialized in `docs/journal/day-01-page-structure.md`.
-- Homepage and Markdown viewer are available in `docs/`.
-
-## 动效展台
-
-[动效展台](docs/motion-lab.html#coco) 在同一页展示 13 种可交互的动效。滚动即可观看，卡片内可直接操作和复制提示词。首页「用动效读图」和项目 Skill 的链接会定位到对应的演示。
-
-在本项目的 Codex 会话里输入 `$motion-lab 给我全部动效参考`，或说 `$motion-lab 给我适合解释层级的动效`。也可以在仓库根目录运行：
+在仓库根目录启动静态服务，即可打开上面的本地预览链接。
 
 ```sh
-node .agents/skills/motion-lab/scripts/list.cjs
-node .agents/skills/motion-lab/scripts/list.cjs 层级
+python3 -m http.server 4173
 ```
 
-列表默认链接到上面的 4173 本地预览服务。查看 [专题数据](docs/data/coco-motion.js) 或[项目 Skill](.agents/skills/motion-lab/SKILL.md)。
+在 Codex 里可以说 `$motion-lab 给我适合表现形态变化的动效`。也可以在仓库根目录按关键词检索动效展台，结果会给出直达小样的链接。
+
+```sh
+node .agents/skills/motion-lab/scripts/list.cjs 粒子
+```
+
+展台与检索脚本共用[专题目录](docs/data/coco-motion.js)。仓库沿用早期名称 `ui-ued-coach`，最初的 [14 天 UI/UED 学习计划](docs/plans/14-day-outline.md)与[练习手记](docs/journal/)也保存在这里。

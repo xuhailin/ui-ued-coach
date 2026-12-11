@@ -34,6 +34,13 @@
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 4.5 7.2v8.6L12 20l7.5-4.2V7.2z"/><path d="M12 11.5 4.7 7.4M12 11.5l7.3-4.1M12 11.5V20"/><path d="m8.2 5.1 7.6 4.2"/></svg>'
     },
     {
+      page: 'particle-lab',
+      href: './particle-lab.html',
+      label: '粒子实验室',
+      sub: '粒子',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="6" cy="7" r="1.4" fill="currentColor"/><circle cx="18.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="17" r="1.5" fill="currentColor"/><circle cx="6.5" cy="17.5" r="1.1" fill="currentColor"/><path d="M6 7c3.5 1 4.5 3 6 5m6.5-4.5C15.5 9 14 10.5 12 12m0 0c2 2 3.5 3.5 5.5 5M12 12c-2.2 1.8-3.8 3.5-5.5 5.5" stroke-opacity="0.55"/></svg>'
+    },
+    {
       page: 'style-atlas',
       href: './style-atlas.html',
       label: '风格图谱',
@@ -96,6 +103,7 @@
         '<a class="rail-btn ' + (isCurrent ? 'rail-btn-current' : '') + '"' +
         (item.featured ? ' data-featured="true"' : '') +
         ' href="' + item.href + '"' +
+        ' aria-label="' + item.label + '"' +
         ' data-page="' + item.page + '"' +
         (isCurrent ? ' aria-current="page"' : '') +
         '>' +

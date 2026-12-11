@@ -51,6 +51,7 @@ body[data-page="viewer"] {
 body[data-page="home"]       { --rail-accent: #a23926; }  /* Home = 图录红 */
 body[data-page="motion-lab"] { --rail-accent: #00f0ff; }  /* 动效 = 电青 */
 body[data-page="webgl-scenes"] { --rail-accent: #e87664; } /* WebGL = 暖阳珊瑚 */
+body[data-page="particle-lab"] { --rail-accent: #7c5cff; } /* 粒子 = 星云紫 */
 body[data-page="style-atlas"] { --rail-accent: #2f7a6d; } /* 图谱 = 孔雀绿 */
 body[data-page="color-palettes"] { --rail-accent: #c68700; } /* 色卡 = 金棕 */
 body[data-page="fonts"]      { --rail-accent: #245f73; }  /* 字体 = 海蓝 */
