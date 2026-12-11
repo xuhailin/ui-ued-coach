@@ -136,24 +136,6 @@ def extract_day_number(path: Path, title: str) -> int | None:
     return None
 
 
-def extract_tags(markdown: str, path: Path) -> list[str]:
-    tags: list[str] = []
-    title = extract_title(markdown, path.stem)
-
-    if "design" in path.stem.lower() or "设计" in title:
-        tags.append("设计规范")
-    if "android" in path.stem.lower():
-        tags.append("Android")
-    if "dns" in path.stem.lower() or "DNS" in title:
-        tags.append("DNS")
-    if "host" in path.stem.lower() or "Host" in title:
-        tags.append("Host")
-    if "排障" in title or "debug" in path.stem.lower():
-        tags.append("排障")
-
-    return tags
-
-
 def parse_journal() -> list[dict]:
     items: list[dict] = []
 
@@ -173,13 +155,14 @@ def parse_journal() -> list[dict]:
     return sorted(items, key=lambda item: (item["day"] is None, item["day"] or 999, item["file"]))
 
 
-def parse_references() -> list[dict]:
+def parse_design_specs() -> list[dict]:
     items: list[dict] = []
 
-    for index, path in enumerate(sorted(REFERENCE_DIR.glob("*.md")), start=1):
+    for path in sorted(REFERENCE_DIR.glob("*.md")):
         markdown = read_text(path)
         title = extract_title(markdown, path.stem)
-        is_spec = "设计规范" in title or "design" in path.stem.lower()
+        if "设计规范" not in title:
+            continue
         summary = (
             extract_section_summary(markdown, "关键判断")
             or extract_section_summary(markdown, "场景")
@@ -189,13 +172,13 @@ def parse_references() -> list[dict]:
             {
                 "title": title,
                 "file": path.relative_to(DOCS_DIR).as_posix(),
-                "type": "spec" if is_spec else "ref",
-                "seq": f"{'S' if is_spec else 'K'}-{index:03d}",
+                "type": "spec",
+                "seq": f"S-{len(items) + 1:03d}",
                 "summary": summary,
                 "scenario": extract_section_summary(markdown, "场景", prefer_list=True),
                 "judgment": extract_section_summary(markdown, "关键判断"),
                 "solution": extract_section_summary(markdown, "稳定解法"),
-                "tags": extract_tags(markdown, path),
+                "tags": ["设计规范"],
                 "updated": path.stat().st_mtime,
             }
         )
@@ -206,7 +189,7 @@ def parse_references() -> list[dict]:
 def build_payload() -> dict:
     topics, rules = parse_outline()
     journal = parse_journal()
-    references = parse_references()
+    design_specs = parse_design_specs()
     journal_by_day = {
         entry["day"]: entry
         for entry in journal
@@ -249,7 +232,7 @@ def build_payload() -> dict:
             }
             for entry in journal
         ],
-        *references,
+        *design_specs,
     ]
 
     return {
@@ -258,7 +241,6 @@ def build_payload() -> dict:
         "completionRules": rules,
         "days": days,
         "journal": journal,
-        "references": [item for item in references if item["type"] == "ref"],
         "documents": documents,
     }
 

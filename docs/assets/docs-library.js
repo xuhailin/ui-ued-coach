@@ -4,7 +4,6 @@ const TYPE_META = {
   all: { label: "全部", short: "ALL", color: "var(--docs-text)" },
   plan: { label: "训练路线", short: "PLAN", color: "var(--docs-plan)" },
   journal: { label: "每日笔记", short: "JOURNAL", color: "var(--docs-journal)" },
-  ref: { label: "知识卡", short: "REF", color: "var(--docs-ref)" },
   spec: { label: "设计规范", short: "SPEC", color: "var(--docs-spec)" },
 };
 
@@ -39,7 +38,7 @@ function normalizeDocs(data) {
   return docs.map((doc, index) => ({
     title: doc.title || doc.file,
     file: doc.file,
-    type: doc.type || "ref",
+    type: doc.type,
     seq: doc.seq || `D-${String(index + 1).padStart(3, "0")}`,
     summary: doc.summary || "",
     scenario: doc.scenario || "",
@@ -48,7 +47,7 @@ function normalizeDocs(data) {
     tags: Array.isArray(doc.tags) ? doc.tags : [],
     updated: Number(doc.updated || 0),
     status: doc.status || "live",
-  })).filter((doc) => doc.file);
+  })).filter((doc) => doc.file && ["plan", "journal", "spec"].includes(doc.type));
 }
 
 function bindControls() {
@@ -87,26 +86,21 @@ function renderAll() {
 }
 
 function renderStats() {
-  const refs = state.docs.filter((doc) => doc.type === "ref");
+  const specs = state.docs.filter((doc) => doc.type === "spec");
   const journal = state.docs.filter((doc) => doc.type === "journal");
   const latest = [...state.docs].sort((a, b) => b.updated - a.updated)[0];
-  const latestRef = [...refs].sort((a, b) => b.updated - a.updated)[0];
 
   $("#stat-total").textContent = String(state.docs.length);
-  $("#stat-ref").textContent = String(refs.length);
+  $("#stat-spec").textContent = String(specs.length);
   $("#stat-journal").textContent = String(journal.length);
   $("#stat-last").textContent = latest ? formatDate(latest.updated) : "-";
   $("#stat-last-file").textContent = latest ? latest.file : "UPDATED";
-
-  if (latestRef) {
-    $("#latest-ref-link").href = viewerHref(latestRef.file);
-  }
 }
 
 function renderTabs() {
   const counts = countBy(state.docs, "type");
   counts.all = state.docs.length;
-  const tabs = ["all", "plan", "journal", "ref", "spec"].map((type) => {
+  const tabs = Object.keys(TYPE_META).map((type) => {
     const meta = TYPE_META[type];
     return `
       <button class="docs-tab${state.type === type ? " is-selected" : ""}" type="button" role="tab" aria-selected="${state.type === type}" data-type="${type}">
@@ -223,7 +217,7 @@ function renderList() {
     list.innerHTML = `
       <div class="docs-empty">
         <b>没有命中的文档</b>
-        <p>换一个关键词，或清空当前筛选。新增知识卡后运行生成脚本，列表会自动收录。</p>
+        <p>换一个关键词，或清空当前筛选。</p>
       </div>
     `;
     return;
@@ -233,7 +227,7 @@ function renderList() {
 }
 
 function renderCard(doc) {
-  const meta = TYPE_META[doc.type] || TYPE_META.ref;
+  const meta = TYPE_META[doc.type];
   const valueBlock = renderValueBlock(doc);
   const tags = doc.tags.length
     ? `<span class="docs-card-tags">${doc.tags.map((tag) => `<span class="docs-card-tag">#${escapeHtml(tag)}</span>`).join("")}</span>`
@@ -266,7 +260,7 @@ function renderValueBlock(doc) {
     ["稳定解法", doc.solution],
   ].filter(([, value]) => value);
 
-  if (!rows.length || (doc.type !== "ref" && doc.type !== "spec")) {
+  if (!rows.length || doc.type !== "spec") {
     return "";
   }
 
@@ -321,7 +315,7 @@ function countBy(items, key) {
 }
 
 function typeLabel(type) {
-  return (TYPE_META[type] || TYPE_META.ref).label;
+  return TYPE_META[type].label;
 }
 
 function viewerHref(file) {

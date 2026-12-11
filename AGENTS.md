@@ -12,6 +12,7 @@
 - Keep the 14-day roadmap in `docs/plans/14-day-outline.md`.
 - When adding feedback, separate `User Submission` and `Coach Feedback`.
 - Do not skip to the next day unless the previous day is marked complete.
+- Keep knowledge cards outside this repository. `docs/references/` is for design specifications.
 
 ## Knowledge Ownership
 

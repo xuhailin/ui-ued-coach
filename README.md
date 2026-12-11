@@ -20,16 +20,16 @@ This repository contains personal learning material. Company environments, inter
 - `docs/data/motion-modules.json`: motion module prompts, status, tags, and future snippets
 - `docs/plans/14-day-outline.md`: the 14-day topic map
 - `docs/journal/`: daily training notes, submissions, and feedback
-- `docs/references/`: personal learning cards and general technical references
+- `docs/references/`: design specifications
 - `docs/templates/day-note-template.md`: reusable note template
-- `scripts/generate_site_index.py`: regenerate the site data after adding day notes or reference cards
+- `scripts/generate_site_index.py`: regenerate the site data after updating day notes or design specifications
 
 ## Usage
 
 1. Open the current day note or create a new one from the template.
 2. Write the day's goal, exercise output, and review answers.
 3. Add coach feedback and next action before moving on.
-4. Run `python3 scripts/generate_site_index.py` so the site picks up the latest day note or reference card.
+4. Run `python3 scripts/generate_site_index.py` to refresh the document index.
 5. Use `docs/motion-lab.html` for motion prompt experiments when the work shifts from daily notes to interactive prototypes.
 
 ## Local Preview
