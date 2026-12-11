@@ -17,7 +17,9 @@ This repository contains personal learning material. Company environments, inter
 - `AGENTS.md`: working rules for the coaching thread
 - `docs/index.html`: local homepage and GitHub Pages entry
 - `docs/motion-lab.html`: creative motion prompt dashboard and module prototype
-- `docs/data/motion-modules.json`: motion module prompts, status, tags, and future snippets
+- `docs/assets/motion-lab.js`: runtime module catalog and preview routing
+- `docs/data/coco-motion.js`: shared collection for the project skill and Motion Lab
+- `docs/data/motion-modules.json`: earlier prototype data
 - `docs/plans/14-day-outline.md`: the 14-day topic map
 - `docs/journal/`: daily training notes, submissions, and feedback
 - `docs/references/`: design specifications
@@ -65,3 +67,16 @@ That means the site deployment is working, but pushes will not run extra checks 
 
 - Day 1 has been initialized in `docs/journal/day-01-page-structure.md`.
 - Homepage and Markdown viewer are available in `docs/`.
+
+## 动效展台
+
+[动效展台](docs/motion-lab.html#coco) 在同一页展示 13 种可交互的动效。滚动即可观看，卡片内可直接操作和复制提示词。首页「用动效读图」和项目 Skill 的链接会定位到对应的演示。
+
+在本项目的 Codex 会话里输入 `$motion-lab 给我全部动效参考`，或说 `$motion-lab 给我适合解释层级的动效`。也可以在仓库根目录运行：
+
+```sh
+node .agents/skills/motion-lab/scripts/list.cjs
+node .agents/skills/motion-lab/scripts/list.cjs 层级
+```
+
+列表默认链接到上面的 4173 本地预览服务。查看 [专题数据](docs/data/coco-motion.js) 或[项目 Skill](.agents/skills/motion-lab/SKILL.md)。

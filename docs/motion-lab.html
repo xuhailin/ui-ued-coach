@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/site-rail.css?v=20260513-2" />
-<link rel="stylesheet" href="./assets/motion-lab.css?v=20260513-2" />
+<link rel="stylesheet" href="./assets/motion-lab.css?v=20261211-2" />
 <link rel="stylesheet" href="./assets/motion-effects-a.css?v=20260513-2" />
 <link rel="stylesheet" href="./assets/motion-effects-b.css?v=20260513-2" />
 <link rel="stylesheet" href="./assets/motion-effects-c.css?v=20260513-2" />
@@ -24,6 +24,11 @@
 <script src="./assets/motion-effects-d.js?v=20260513-2"></script>
 <script src="./assets/motion-effects-e.js?v=20260513-2"></script>
 <script src="./assets/motion-effects-f.js?v=20260618-1"></script>
+<link rel="stylesheet" href="./assets/motion-coco-spatial.css" />
+<link rel="stylesheet" href="./assets/motion-coco-interface.css" />
+<script src="./data/coco-motion.js"></script>
+<script src="./assets/motion-coco-spatial.js"></script>
+<script src="./assets/motion-coco-interface.js"></script>
 </head>
 <body data-page="motion-lab">
 
@@ -40,18 +45,18 @@
     <div class="header-stats">
       <div class="stat"><div class="label">Implemented</div><div class="val"><span data-stat="implemented">00</span><em>/<span data-stat="total">0</span></em></div></div>
       <div class="stat"><div class="label">Categories</div><div class="val" data-stat="categories">0</div></div>
-      <div class="stat"><div class="label">Last Sync</div><div class="val" style="font-size:14px;font-family:var(--mono)">2026·05·12</div></div>
+      <div class="stat"><div class="label">Last Sync</div><div class="val" style="font-size:14px;font-family:var(--mono)">2026·12·11</div></div>
     </div>
   </header>
 
   <section id="motion-style-judgment" class="motion-style-slot" aria-label="Motion Lab 风格判断"></section>
 
   <nav class="view-nav" aria-label="Motion Lab 视图">
-    <button class="view-nav-btn active" data-view="dashboard">仪表盘 <span class="count" data-stat="total">0</span></button>
+    <button class="view-nav-btn active" data-view="favorites">动效展台 <span class="count" data-coco-count></span></button>
+    <button class="view-nav-btn" data-view="dashboard">仪表盘 <span class="count" data-stat="total">0</span></button>
     <button class="view-nav-btn" data-view="implemented">已实现 <span class="count" data-stat="implemented-plain">0</span></button>
     <button class="view-nav-btn" data-view="pending">待开发 <span class="count" data-stat="pending">0</span></button>
     <button class="view-nav-btn" data-view="categories">分类</button>
-    <button class="view-nav-btn" data-view="favorites">收藏</button>
     <button class="view-nav-btn" data-view="stats">统计</button>
     <button class="view-nav-btn" data-view="settings">设置</button>
   </nav>
@@ -69,9 +74,10 @@
     </div>
   </div>
 
-  <div id="view-dashboard" class="view active">
+  <div id="view-dashboard" class="view">
     <div id="motion-dashboard-summary" class="motion-dashboard-summary"></div>
     <div class="grid" id="grid"></div>
+    <div class="study-grid" id="grid-studies"></div>
   </div>
 
   <div id="view-implemented" class="view">
@@ -79,11 +85,12 @@
       <div>
         <div class="crumb">// VIEW · IMPLEMENTED</div>
         <h2>已实现模块</h2>
-        <p>已经由 Codex 实现并可直接预览的动效。点击任意一张卡片查看完整 prompt 与源码栈信息。</p>
+        <p>浏览已实现的动效，查看提示词和实现方式。</p>
       </div>
       <div class="header-stats"><div class="stat"><div class="label">Total</div><div class="val" id="impl-count" data-stat="implemented-plain">0</div></div></div>
     </div>
     <div class="grid" id="grid-impl"></div>
+    <div class="study-grid" id="grid-impl-studies"></div>
   </div>
 
   <div id="view-pending" class="view">
@@ -96,6 +103,7 @@
       <div class="header-stats"><div class="stat"><div class="label">Queue</div><div class="val" id="pend-count" data-stat="pending">0</div></div></div>
     </div>
     <div class="grid" id="grid-pend"></div>
+    <div class="study-grid" id="grid-pend-studies"></div>
   </div>
 
   <div id="view-categories" class="view">
@@ -109,19 +117,12 @@
     <div class="cat-grid" id="cat-grid"></div>
   </div>
 
-  <div id="view-favorites" class="view">
-    <div class="view-header">
-      <div>
-        <div class="crumb">// VIEW · FAVORITES</div>
-        <h2>我的收藏</h2>
-        <p>对每张卡片打星即可加入这里。功能开发中。</p>
-      </div>
+  <div id="view-favorites" class="view active">
+    <div class="collection-intro">
+      <h2>动效展台</h2>
+      <nav id="study-groups" aria-label="跳到动效分类"></nav>
     </div>
-    <div class="empty-state">
-      <div class="icon">☆</div>
-      <h3>暂未收藏任何模块</h3>
-      <p>// FEATURE COMING SOON</p>
-    </div>
+    <div id="collection-index" class="collection-index"></div>
   </div>
 
   <div id="view-stats" class="view">
@@ -172,9 +173,9 @@
 
 <!-- MODAL -->
 <div class="modal-backdrop" id="modal">
-  <div class="modal" id="modal-card" style="--cc: var(--c-particles)">
+  <div class="modal" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="m-title" style="--cc: var(--c-particles)">
     <div class="modal-preview" id="modal-preview"></div>
-    <button class="modal-close" id="modal-close">×</button>
+    <button class="modal-close" id="modal-close" type="button" aria-label="关闭预览">×</button>
     <div class="modal-body">
       <div class="modal-cat" id="m-cat">PARTICLES</div>
       <div>
@@ -207,6 +208,6 @@
   </div>
 </div>
 
-<script src="./assets/motion-lab.js?v=20260618-1"></script>
+<script src="./assets/motion-lab.js?v=20261211-2"></script>
 </body>
 </html>

@@ -310,9 +310,11 @@ const MODULES = [
     prompt: '参考 Duten brushed stainless steel 页面：底层是一行极大的白色文字，鼠标移动时在文字内部显影出拉丝金属纹理。实现上用 SVG text mask 限制字形区域，JS 持续生成圆形粒子轨迹，粒子经过 feGaussianBlur 和 feColorMatrix 变成 gooey 显影团，再用 feComposite 把本地生成的金属纹理裁入显影区域。空闲时有一段慢速自动扫光路径，避免卡片静止。',
     tags: ['svg', 'mask', 'gooey', 'texture', '#interactive'],
     stack: 'SVG filter · text mask · pointer particles'
-  }
+  },
+  ...cocoMotion.effects.map(m => ({ ...m, size: 'm', impl: true }))
 ];
 
+const studies = MODULES.filter(m => m.group !== undefined);
 const fxRegistry = new WeakMap();
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const MOTION_STYLE_KEY = 'uiUedCoach.motionLabStyle';
@@ -469,7 +471,6 @@ function renderMotionDashboardSummary() {
 }
 
 function renderGrid() {
-  cleanupFx(gridEl);
   const filtered = MODULES.filter(m => {
     if (activeCat !== 'all' && m.cat !== activeCat) return false;
     if (searchQ) {
@@ -482,18 +483,15 @@ function renderGrid() {
     return true;
   });
 
-  if (!filtered.length) {
-    gridEl.innerHTML = `<div class="empty">没有匹配的模块。试试 <b>清除筛选</b> 或换一个关键词。</div>`;
-    return;
-  }
-
   setGridMarkup(gridEl, filtered);
+  if (!filtered.length) gridEl.innerHTML = `<div class="empty">没有匹配的模块。试试清除筛选或换一个关键词。</div>`;
 }
 
 function setGridMarkup(target, list) {
   cleanupFx(target);
-  target.innerHTML = list.map(cardMarkup).join('');
+  target.innerHTML = list.filter(m => m.group === undefined).map(cardMarkup).join('');
   hydrateCards(target);
+  renderStudies(document.getElementById(target.id + '-studies'), list.filter(m => m.group !== undefined));
 }
 
 function blobMarkup() {
@@ -672,7 +670,18 @@ function cleanupFx(root) {
 
 function hydrateCards(target) {
   target.querySelectorAll('.card').forEach(c => {
-    c.onclick = () => openModal(c.dataset.id);
+    c.tabIndex = 0;
+    c.setAttribute('role', 'button');
+    c.setAttribute('aria-label', '预览' + c.querySelector('h3').textContent);
+    c.onclick = () => {
+      openModal(c.dataset.id, c);
+    };
+    c.onkeydown = e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === c) {
+        e.preventDefault();
+        c.click();
+      }
+    };
   });
   initLazyEffects(target);
 }
@@ -710,7 +719,9 @@ function codexEditPrompt(m) {
     `请继续编辑 Motion Lab 模块「${m.title}」(${m.en})。`,
     `目标: ${m.prompt}`,
     `技术栈: ${m.stack}`,
-    `请优先修改 docs/assets/motion-lab.js 和必要的 motion-effects 文件，保持现有卡片/弹窗结构与性能预算。`,
+    m.group !== undefined
+      ? '请在 docs/data/coco-motion.js 和此小样对应的 motion-coco 文件中编辑，保持专题直达链接可用。'
+      : '请优先修改 docs/assets/motion-lab.js 和必要的 motion-effects 文件，保持现有卡片/弹窗结构与性能预算。',
   ].join('\n');
 }
 
@@ -731,8 +742,10 @@ async function copyText(text, button, doneText) {
   }
 }
 
-function openModal(id) {
+let modalOpener;
+function openModal(id, opener) {
   const m = MODULES.find(x => x.id === id); if (!m) return;
+  modalOpener = opener || document.activeElement;
   activeModalModule = m;
   const cat = CATEGORIES[m.cat];
   cleanupFx(previewEl);
@@ -748,6 +761,8 @@ function openModal(id) {
   document.getElementById('m-id').textContent = '#' + m.id;
   document.getElementById('m-status').textContent = m.impl ? 'IMPLEMENTED' : 'AWAITING CODEX';
   document.getElementById('m-stack').textContent = m.stack;
+
+  modalCard.querySelector('.modal-body').scrollTop = 0;
 
   // Build a bigger preview
   let stage = '';
@@ -770,9 +785,13 @@ function openModal(id) {
   }
   previewEl.innerHTML = `<div class="stage">${stage}</div>`;
   modal.classList.add('open');
+  document.body.classList.add('modal-open');
+  document.querySelector('.app').inert = true;
+  document.getElementById('modal-close').focus({ preventScroll: true });
   // Wait for modal open transition + layout so canvas/effect has non-zero size
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
+      if (activeModalModule !== m) return;
       previewEl.querySelectorAll('canvas[data-fx="vortex"]').forEach(initVortex);
       previewEl.querySelectorAll('canvas[data-fx="vortex"]').forEach(startFx);
       if (useRegistry) {
@@ -786,10 +805,14 @@ function openModal(id) {
   });
 }
 function closeModal() {
+  if (!activeModalModule) return;
   modal.classList.remove('open');
+  document.body.classList.remove('modal-open');
+  document.querySelector('.app').inert = false;
   cleanupFx(previewEl);
   previewEl.innerHTML = '';
   activeModalModule = null;
+  if (modalOpener?.isConnected) modalOpener.focus({ preventScroll: true });
 }
 document.getElementById('modal-close').onclick = closeModal;
 modal.onclick = (e) => { if (e.target === modal) closeModal(); };
@@ -807,7 +830,17 @@ viewSourceBtn.addEventListener('click', () => {
   if (!showing) sourceEl.textContent = motionSourceSummary(activeModalModule);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
+  if (activeModalModule) {
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
+    if (e.key === 'Tab') {
+      const items = [...modalCard.querySelectorAll('a[href],button:not(:disabled),input,select,[tabindex="0"]')].filter(el => el.getClientRects().length);
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    }
+    return;
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); searchEl.focus(); }
 });
 
@@ -816,11 +849,16 @@ searchEl.addEventListener('input', e => { searchQ = e.target.value; renderGrid()
 
 // ============ VIEW ROUTING ============
 const views = ['dashboard', 'implemented', 'pending', 'categories', 'favorites', 'stats', 'settings'];
-let currentView = 'dashboard';
+let currentView;
 
 function switchView(name) {
   if (!views.includes(name)) return;
+  if (currentView) {
+    const previous = document.getElementById('view-' + currentView);
+    previous.querySelectorAll('.study-grid, .collection-index').forEach(clearStudies);
+  }
   currentView = name;
+  document.body.dataset.motionView = name;
   document.querySelectorAll('.grid').forEach(grid => {
     if (grid.id !== 'grid' || name !== 'dashboard') cleanupFx(grid);
   });
@@ -836,9 +874,10 @@ function switchView(name) {
   if (name === 'dashboard')   renderGrid();
   if (name === 'implemented') renderFilteredGrid('grid-impl', m => m.impl);
   if (name === 'pending')     renderFilteredGrid('grid-pend', m => !m.impl);
+  if (name === 'favorites')  renderStudies(document.getElementById('collection-index'), studies, true);
   if (name === 'categories')  renderCategoryGrid();
   if (name === 'stats')       renderStats();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function renderFilteredGrid(targetId, predicate) {
@@ -868,8 +907,8 @@ function renderCategoryGrid() {
   el.querySelectorAll('.cat-card').forEach(c => {
     c.onclick = () => {
       activeCat = c.dataset.cat;
-      renderChips(); renderGrid();
-      switchView('dashboard');
+      renderChips();
+      navigateView('dashboard');
     };
   });
 }
@@ -909,8 +948,86 @@ function updateGlobalStats() {
   }
 }
 
+function navigateView(view) {
+  const hash = view === 'favorites' ? 'coco' : view;
+  if (location.hash !== '#' + hash) history.pushState(null, '', '#' + hash);
+  switchView(view);
+}
+
+// All 13 studies use the full interactive renderer, whether reached from the
+// collection, dashboard search, or implemented modules. Only visible stages run.
+function syncStudy(stage) {
+  if (stage.classList.contains('in-view') && !document.hidden) startMotionFx(stage);
+  else stopMotionFx(stage);
+}
+
+const studyObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const stage = entry.target;
+    if (!stage.isConnected || !stage.closest('.view.active')) continue;
+    if (entry.isIntersecting) ensureMotionFx(stage, studies.find(m => m.en === stage.dataset.study), true);
+    stage.classList.toggle('in-view', entry.isIntersecting && entry.intersectionRatio >= 0.3);
+    syncStudy(stage);
+  }
+}, { threshold: [0, 0.3] }) : null;
+
+document.addEventListener('visibilitychange', () => {
+  document.querySelectorAll('.study-stage.in-view').forEach(syncStudy);
+});
+
+function clearStudies(root) {
+  root.querySelectorAll('.study-stage').forEach(stage => {
+    studyObserver?.unobserve(stage);
+    destroyMotionFx(stage);
+  });
+  root.replaceChildren();
+}
+
+function renderStudies(root, list, anchors = false) {
+  clearStudies(root);
+  root.innerHTML = list.map(m => `<article class="study" ${anchors ? `id="${m.en}" tabindex="-1"` : ''} data-id="${m.id}">
+    <div class="study-label"><small>${m.id} · ${cocoMotion.groups[m.group]}</small><h3>${m.title}</h3></div>
+    <div class="study-stage stage" data-study="${m.en}" role="group" aria-label="${m.title}">${buildCardStage(m, CATEGORIES[m.cat], true)}</div>
+    <p class="study-use">${m.use}</p>
+    <details class="study-info"><summary>提示词与实现</summary>
+      <p>${m.prompt}</p><code>${m.stack}</code>
+      <div class="study-actions"><button type="button" data-copy="prompt">复制提示词</button><button type="button" data-copy="edit">复制编辑指令</button></div>
+    </details>
+  </article>`).join('');
+  root.querySelectorAll('.study-stage').forEach(stage => {
+    if (studyObserver) studyObserver.observe(stage);
+    else {
+      ensureMotionFx(stage, studies.find(m => m.en === stage.dataset.study), true);
+      stage.classList.add('in-view');
+      syncStudy(stage);
+    }
+  });
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('.study button[data-copy]');
+  if (!button) return;
+  const m = studies.find(m => m.id === button.closest('.study').dataset.id);
+  copyText(button.dataset.copy === 'edit' ? codexEditPrompt(m) : m.prompt, button, '已复制');
+});
+
+function applyLocation() {
+  const key = location.hash.slice(1);
+  const study = studies.find(m => m.en === key);
+  closeModal();
+  let view = 'favorites';
+  if (key && key !== 'coco' && !study) view = views.includes(key) ? key : 'dashboard';
+  if (view !== currentView) switchView(view);
+  if (study) {
+    const card = document.getElementById(study.en);
+    card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    card.focus({ preventScroll: true });
+  }
+}
+window.addEventListener('hashchange', () => applyLocation());
+
 document.querySelectorAll('.view-nav-btn').forEach(btn => {
-  btn.addEventListener('click', () => switchView(btn.dataset.view));
+  btn.addEventListener('click', () => navigateView(btn.dataset.view));
 });
 
 // Extract card markup so we can reuse across grids
@@ -1010,4 +1127,9 @@ updateGlobalStats();
 renderMotionStyleJudgment();
 renderMotionDashboardSummary();
 renderChips();
-renderGrid();
+document.querySelector('[data-coco-count]').textContent = studies.length;
+document.getElementById('study-groups').innerHTML = cocoMotion.groups.map((label, group) => {
+  const first = studies.find(m => m.group === group);
+  return `<a href="#${first.en}">${label}</a>`;
+}).join('');
+applyLocation();

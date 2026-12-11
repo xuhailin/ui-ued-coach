@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./assets/site-rail.css" />
     <link rel="stylesheet" href="./assets/inspo.css?v=20260513-3" />
+    <link rel="stylesheet" href="./assets/inspo-motion-feature.css" />
     <script src="./assets/style-registry.js"></script>
     <script src="./assets/site-rail.js"></script>
   </head>
@@ -17,7 +18,7 @@
     <main class="insp-shell">
       <div class="insp-util">
         <span class="insp-mark">灵感图录</span>
-        <span class="insp-running">私人收藏 · 更新于 2026.05.13</span>
+        <span class="insp-running">私人收藏 · 更新于 2026.12.11</span>
         <div class="insp-util-actions">
           <span class="insp-live">开放浏览</span>
           <nav class="insp-style-pages" id="insp-style-pages" aria-label="风格页面切换"></nav>
@@ -37,6 +38,24 @@
           状态 · <span class="insp-live">开放</span>
         </div>
       </header>
+
+      <section class="motion-insert" aria-labelledby="motion-insert-title">
+        <div class="motion-insert-heading">
+          <small>动效实验室 · 选页</small>
+          <h2 id="motion-insert-title">用动效读图</h2>
+          <a href="./motion-lab.html#coco">查看全部 13 种 <span aria-hidden="true">↗</span></a>
+        </div>
+        <nav class="motion-insert-samples" aria-label="动效样本">
+          <svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs><path id="motion-insert-line" pathLength="1" d="M0 20H100C162 20 147 3 205 3S248 20 300 20S343 37 395 37S438 20 500 20H600"/></defs>
+            <use href="#motion-insert-line"/>
+            <use class="motion-insert-ink" href="#motion-insert-line"/>
+          </svg>
+          <a href="./motion-lab.html#coco_path"><small>04 / 顺序</small><strong>路径生长</strong></a>
+          <a href="./motion-lab.html#coco_layers"><small>05 / 层级</small><strong>分层拆解</strong></a>
+          <a href="./motion-lab.html#coco_circuit"><small>08 / 关系</small><strong>电路脉冲</strong></a>
+        </nav>
+      </section>
 
       <section id="insp-style-judgment" class="insp-judgment-slot" aria-label="灵感图录风格判断"></section>
 

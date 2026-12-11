@@ -1,0 +1,105 @@
+.motion-insert {
+  display: grid;
+  grid-template-columns: minmax(145px, 1fr) 3fr;
+  align-items: center;
+  gap: clamp(16px, 4vw, 72px);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--insp-rule);
+  view-timeline-name: --motion-insert;
+}
+
+.motion-insert small {
+  color: var(--insp-rust);
+  font: 600 11px/1.4 var(--insp-mono);
+  letter-spacing: .08em;
+}
+
+.motion-insert h2 {
+  margin: 3px 0;
+  font: 600 clamp(18px, 2.1vw, 28px)/1.25 var(--insp-serif);
+}
+
+.motion-insert-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  gap: .45em;
+  font-size: 12px;
+  text-underline-offset: 4px;
+}
+
+.motion-insert-samples {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.motion-insert-samples svg {
+  position: absolute;
+  width: 100%;
+  height: 36px;
+  fill: none;
+  stroke: var(--insp-rule);
+  pointer-events: none;
+}
+
+.motion-insert-samples path { vector-effect: non-scaling-stroke; }
+.motion-insert-ink { stroke: var(--insp-rust); stroke-width: 1.5; stroke-dasharray: 1; }
+
+.motion-insert-samples a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 40px 2px 4px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.motion-insert-samples a::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--insp-rust);
+  border-radius: 50%;
+  background: var(--insp-rust);
+  box-shadow: 0 0 0 3px var(--insp-paper);
+}
+
+.motion-insert-samples strong { font: 600 16px/1.5 var(--insp-serif); }
+.motion-insert a:is(:hover, :focus-visible) { color: var(--insp-rust); }
+.motion-insert a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 4px; }
+.motion-insert a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .motion-insert { grid-template-columns: 1fr; gap: 4px; }
+  .motion-insert-heading { display: grid; grid-template-columns: 1fr auto; }
+  .motion-insert-heading small { grid-column: 1 / -1; }
+  .motion-insert-heading a { align-self: center; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-insert-ink {
+      animation: motion-insert-draw 1s linear both;
+      animation-timeline: --motion-insert;
+      animation-range: cover 20% cover 90%;
+    }
+
+    .motion-insert-samples a::before {
+      animation: motion-insert-mark 1s steps(1, end) both;
+      animation-timeline: --motion-insert;
+      animation-range: cover 20% cover var(--arrival);
+    }
+
+    .motion-insert-samples a:nth-of-type(1) { --arrival: 32%; }
+    .motion-insert-samples a:nth-of-type(2) { --arrival: 55%; }
+    .motion-insert-samples a:nth-of-type(3) { --arrival: 78%; }
+  }
+}
+
+@keyframes motion-insert-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes motion-insert-mark { from { background: var(--insp-paper); } to { background: var(--insp-rust); } }
