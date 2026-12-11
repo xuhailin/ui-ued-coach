@@ -699,7 +699,9 @@ let activeModalModule = null;
 function motionSourceSummary(m) {
   if (!m) return '';
   const files = ['docs/assets/motion-lab.js'];
-  if (m.impl && window.MotionEffects?.has(m.en)) {
+  if (m.en === 'light_echo') {
+    files.push('docs/assets/light-echo.js', 'docs/assets/light-echo.css', 'docs/light-echo.html');
+  } else if (m.impl && window.MotionEffects?.has(m.en)) {
     files.push('docs/assets/motion-effects-a.js', 'docs/assets/motion-effects-b.js', 'docs/assets/motion-effects-c.js', 'docs/assets/motion-effects-d.js', 'docs/assets/motion-effects-e.js', 'docs/assets/motion-effects-f.js');
   }
 

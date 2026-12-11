@@ -343,6 +343,18 @@ body[data-motion-style="dashboard"] .motion-dashboard-summary {
   border-color: var(--c-particles);
   color: var(--c-particles);
 }
+.view-nav .work-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+.work-link span { color: var(--c-particles); }
+.work-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ===== VIEW PAGES ===== */
 .view { display: none; }

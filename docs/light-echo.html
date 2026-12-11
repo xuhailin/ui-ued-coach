@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>光的回声 · Motion Lab</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./assets/light-echo.css?v=20261211-tide-2" />
+</head>
+<body class="le-page">
+  <div class="le-fixed-viewport" id="le-viewport" aria-hidden="true">
+    <canvas class="le-canvas" id="le-canvas"></canvas>
+    <div class="le-halo" id="le-halo"></div>
+  </div>
+
+  <header class="le-topbar">
+    <a class="le-back" href="./motion-lab.html#light_echo" aria-label="返回动效实验室" title="返回动效实验室">
+      <svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(45 16 16)" />
+        <ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(105 16 16)" />
+        <ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(165 16 16)" />
+      </svg>
+      <span lang="en">Motion Lab</span>
+    </a>
+    <div class="le-actions">
+      <button type="button" class="le-control" id="le-copy-prompt" title="复制完整动效提示词">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18" /></svg>
+        <span data-copy-label>提示词</span>
+      </button>
+      <button type="button" class="le-control le-playback" id="le-motion-toggle" aria-pressed="true" aria-label="动态播放" title="暂停或继续 (Space)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="le-pause-icon" d="M4 2.5h2.4v11H4zm5.6 0H12v11H9.6z"/><path class="le-play-icon" d="M4 2l9 6-9 6z"/></svg>
+        <span data-motion-label>暂停</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="le-signature">
+    <div class="le-work-name" lang="zh-CN">光的回声</div>
+    <h1 lang="en">Light <em>Echo</em></h1>
+  </div>
+
+  <nav class="le-path-rail" id="le-path-rail" aria-label="流变节点">
+    <svg class="le-path-svg" viewBox="0 0 96 360" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="le-path-grad" x1="0" y1="0" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#efb799" />
+          <stop offset="35%" stop-color="#96d9dc" />
+          <stop offset="70%" stop-color="#e7a5b2" />
+          <stop offset="100%" stop-color="#e3ca8c" />
+        </linearGradient>
+      </defs>
+      <path class="le-path-track" id="le-path-track" d="M 68 24 C 92 74, 42 108, 68 136 C 92 164, 42 204, 68 238 C 92 274, 46 306, 68 336" />
+      <path class="le-path-beam-glow" id="le-path-glow" d="M 68 24 C 92 74, 42 108, 68 136 C 92 164, 42 204, 68 238 C 92 274, 46 306, 68 336" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+      <path class="le-path-beam" id="le-path-beam" d="M 68 24 C 92 74, 42 108, 68 136 C 92 164, 42 204, 68 238 C 92 274, 46 306, 68 336" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+      <g id="le-path-tip" transform="translate(68 24)">
+        <circle class="le-path-tip-halo" r="9" />
+        <circle class="le-path-tip-core" r="3.2" />
+      </g>
+    </svg>
+    <div id="le-path-nodes"></div>
+  </nav>
+
+  <footer class="le-colophon">
+    <div class="le-caption" aria-live="polite">
+      <span class="le-index"><b id="le-counter-num">01</b> <span>/</span> 04</span>
+      <span class="le-caption-divider" aria-hidden="true"></span>
+      <span class="le-caption-title" id="le-chapter-title">初潮</span>
+      <i id="le-chapter-en" lang="en">First tide</i>
+    </div>
+    <span class="le-gesture"><span class="le-gesture-line" aria-hidden="true"></span><span class="le-hover-hint">移动拨动光丝 · </span>轻点释放回声</span>
+    <button class="le-next" type="button" id="le-next"><span>滚动探索</span><span class="le-arrow" aria-hidden="true">↓</span></button>
+    <i class="le-progress" id="le-scroll-bar-fill" aria-hidden="true"></i>
+  </footer>
+
+  <main class="le-scroll-track" aria-label="滚动流变轨道"></main>
+
+  <script src="./assets/light-echo.js?v=20261211-tide-3"></script>
+  <script>
+    (function () {
+      const { CHAPTERS, PROMPT, create } = window.LightEchoEngine;
+      const viewport = document.getElementById('le-viewport');
+      const canvas = document.getElementById('le-canvas');
+      const halo = document.getElementById('le-halo');
+      const nextBtn = document.getElementById('le-next');
+      const titleEl = document.getElementById('le-chapter-title');
+      const enEl = document.getElementById('le-chapter-en');
+      const barFill = document.getElementById('le-scroll-bar-fill');
+      const counterNum = document.getElementById('le-counter-num');
+      const toggleBtn = document.getElementById('le-motion-toggle');
+      const copyBtn = document.getElementById('le-copy-prompt');
+      const copyLabel = copyBtn.querySelector('[data-copy-label]');
+
+      let copyTimer;
+      copyBtn.addEventListener('click', async () => {
+        window.clearTimeout(copyTimer);
+        try {
+          await navigator.clipboard.writeText(PROMPT);
+          copyLabel.textContent = '已复制';
+          copyBtn.classList.add('is-done');
+        } catch {
+          window.prompt('复制提示词：', PROMPT);
+        }
+        copyTimer = window.setTimeout(() => {
+          copyLabel.textContent = '提示词';
+          copyBtn.classList.remove('is-done');
+        }, 1400);
+      });
+
+      // S-curve progress rail & tip-ignited jewel nodes (purely numeric, zero spoilers)
+      const pathRail = document.getElementById('le-path-rail');
+      const pathBeam = document.getElementById('le-path-beam');
+      const pathGlow = document.getElementById('le-path-glow');
+      const pathTip = document.getElementById('le-path-tip');
+      const nodesRoot = document.getElementById('le-path-nodes');
+
+      const totalPathLen = pathBeam.getTotalLength();
+      const STOPS = CHAPTERS.map((_, i) => i / (CHAPTERS.length - 1));
+
+      const nodeButtons = CHAPTERS.map((ch, idx) => {
+        const pt = pathBeam.getPointAtLength(totalPathLen * STOPS[idx]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'le-path-node';
+        btn.style.top = (pt.y / 360 * 100).toFixed(2) + '%';
+        btn.style.left = (pt.x / 96 * 100).toFixed(2) + '%';
+        btn.style.setProperty('--node-color', ch.accent);
+        btn.setAttribute('aria-label', '节点 ' + ch.index);
+        btn.innerHTML = `<span class="le-node-idx">${ch.index}</span><span class="le-node-dot" aria-hidden="true"></span>`;
+        btn.addEventListener('click', () => {
+          scrollToChapter(idx);
+        });
+        nodesRoot.appendChild(btn);
+        return btn;
+      });
+
+      const reduceMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let motionEnabled = !reduceMedia.matches;
+      let activeChapter = -1;
+      let lastProgress = -1;
+      nextBtn.addEventListener('click', () => scrollToChapter((activeChapter + 1) % CHAPTERS.length));
+
+      function getScrollProgress() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        return Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      }
+
+      function scrollToChapter(idx) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({
+          top: (idx / (CHAPTERS.length - 1)) * maxScroll,
+          behavior: motionEnabled ? 'smooth' : 'instant'
+        });
+      }
+
+      function syncScrollVisuals(progress, scrollVel = 0) {
+        const p = Math.max(0, Math.min(1, progress));
+        if (p === lastProgress || (p > 0 && p < 1 && Math.abs(p - lastProgress) < 0.00015)) return;
+        lastProgress = p;
+        barFill.style.transform = `scaleX(${p.toFixed(4)})`;
+
+        const dashOffset = (100 * (1 - p)).toFixed(3);
+        pathBeam.setAttribute('stroke-dashoffset', dashOffset);
+        pathGlow.setAttribute('stroke-dashoffset', dashOffset);
+
+        const tipPt = pathBeam.getPointAtLength(totalPathLen * p);
+        const tipScale = 1 + Math.min(0.42, Math.abs(scrollVel) * 0.4);
+        pathTip.setAttribute('transform', `translate(${tipPt.x.toFixed(2)} ${tipPt.y.toFixed(2)}) scale(${tipScale.toFixed(3)})`);
+
+        const highestLit = Math.min(CHAPTERS.length - 1, Math.floor((p + 0.004) * (CHAPTERS.length - 1)));
+        if (highestLit === activeChapter) return;
+        activeChapter = highestLit;
+        const ch = CHAPTERS[highestLit];
+        document.documentElement.style.setProperty('--le-accent', ch.accent);
+        nodeButtons.forEach((btn, i) => {
+          btn.classList.toggle('is-lit', i <= highestLit);
+          btn.setAttribute('aria-current', i === highestLit ? 'step' : 'false');
+        });
+        counterNum.textContent = ch.index;
+        titleEl.textContent = ch.title;
+        enEl.textContent = ch.en;
+        if (motionEnabled) enEl.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 360 });
+        const last = highestLit === CHAPTERS.length - 1;
+        nextBtn.firstElementChild.textContent = last ? '回到开场' : '滚动探索';
+        nextBtn.setAttribute('aria-label', last ? '回到开场' : '前往下一幕');
+        nextBtn.classList.toggle('is-last', last);
+      }
+
+      function syncFullHalo(ps) {
+        if (!motionEnabled || !ps) return;
+        if (ps.active < 0.015) { halo.style.opacity = '0'; return; }
+        const px = (ps.x * 0.5 + 0.5) * window.innerWidth;
+        const py = (0.5 - ps.y * 0.5) * window.innerHeight;
+        const spd = Math.min(1, Math.hypot(ps.vx, ps.vy) * 1.15);
+        const ang = Math.atan2(-ps.vy, ps.vx);
+        halo.style.opacity = (ps.active * 0.72).toFixed(3);
+        halo.style.transform = spd > 0.06
+          ? `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${ang.toFixed(3)}rad) scale(${(1 + spd * 0.22).toFixed(3)}, ${(1 - spd * 0.1).toFixed(3)})`
+          : `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+      }
+
+      function spawnFullClickRing(x, y) {
+        if (!motionEnabled) return;
+        const ring = document.createElement('div');
+        ring.className = activeChapter === 3 ? 'le-click-ring is-water' : 'le-click-ring';
+        ring.style.setProperty('--rx', x.toFixed(1) + 'px');
+        ring.style.setProperty('--ry', y.toFixed(1) + 'px');
+        viewport.appendChild(ring);
+        window.setTimeout(() => ring.remove(), 950);
+      }
+
+      const engine = create(canvas, {
+        quality: 'high',
+        initialScroll: getScrollProgress(),
+        onFrame(curScroll, _st, scrollVel, ps) {
+          syncScrollVisuals(curScroll, scrollVel);
+          syncFullHalo(ps);
+        }
+      });
+
+      function syncMotionState() {
+        toggleBtn.setAttribute('aria-pressed', String(motionEnabled));
+        toggleBtn.querySelector('[data-motion-label]').textContent = motionEnabled ? '暂停' : '继续';
+        if (motionEnabled && !document.hidden) engine?.start();
+        else {
+          engine?.stop();
+          engine?.renderOnce();
+          halo.style.opacity = '0';
+          viewport.querySelectorAll('.le-click-ring').forEach(ring => ring.remove());
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        motionEnabled = !motionEnabled;
+        syncMotionState();
+      });
+
+      reduceMedia.addEventListener?.('change', () => {
+        motionEnabled = !reduceMedia.matches;
+        syncMotionState();
+      });
+
+      window.addEventListener('scroll', () => {
+        const p = getScrollProgress();
+        engine?.setScroll(p, !motionEnabled);
+        if (!motionEnabled) syncScrollVisuals(p, 0);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        engine?.resize();
+        const p = getScrollProgress();
+        engine?.setScroll(p, !motionEnabled);
+        if (!motionEnabled) syncScrollVisuals(p, 0);
+      }, { passive: true });
+
+      function toNDC(e) {
+        return {
+          nx: (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1,
+          ny: -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1)
+        };
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (!motionEnabled) return;
+        if (e.target.closest('a, button')) { engine?.setPointer(0, 0, false); return; }
+        const { nx, ny } = toNDC(e);
+        engine?.setPointer(nx, ny, true);
+      }, { passive: true });
+
+      const releasePointer = () => engine?.setPointer(0, 0, false);
+      document.documentElement.addEventListener('pointerleave', releasePointer);
+      window.addEventListener('pointercancel', releasePointer);
+      window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') releasePointer(); });
+
+      window.addEventListener('click', (e) => {
+        if (!motionEnabled || e.target.closest('a, button')) return;
+        const { nx, ny } = toNDC(e);
+        engine?.triggerPulse(nx, ny);
+        spawnFullClickRing(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key >= '1' && e.key <= '4') {
+          e.preventDefault();
+          scrollToChapter(Number(e.key) - 1);
+        } else if (e.key === ' ' && document.activeElement === document.body) {
+          e.preventDefault();
+          motionEnabled = !motionEnabled;
+          syncMotionState();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) engine?.stop();
+        else if (motionEnabled) engine?.start();
+      });
+
+      syncScrollVisuals(getScrollProgress(), 0);
+      syncMotionState();
+    })();
+  </script>
+</body>
+</html>

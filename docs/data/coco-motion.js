@@ -45,6 +45,13 @@ const cocoMotion = {
       stack: 'Canvas 2D · perspective projection'
     },
     {
+      id: 'C14', en: 'light_echo', group: 1, cat: 'particles', title: '光的回声 · 滚动流光粒子',
+      use: '随滚动看浪脊化作鲸背、光花落瓣入水，轻点点亮水面的回声。',
+      tags: ['WebGL', 'Bloom', '粒子流变', '滚动变形', '路径点亮'],
+      prompt: '深墨色展厅里的四幕光场。第一幕是一道卷起的靛蓝海浪，月牙形浪腔上方透出珍珠白，指针划过时浪尖泛金。滚动让浪脊压低成鲸背，再舒展成重瓣光花。最后一瓣落到水上，椭圆涟漪把金色倒影切成细片，点击从触点传出一圈回光。经线、光尘和四幕轮廓连续变形。',
+      stack: 'WebGL · Woven Surfaces & Motes · Dual-Scale Bloom · SVG S-Path'
+    },
+    {
       id: 'C08', en: 'coco_circuit', group: 2, cat: 'data', title: '芯片向外发出电路脉冲',
       use: '讲清一个核心与多个模块的连接关系。', tags: ['关系图', '电路', '点击'],
       prompt: '保持中心芯片和外围标签不动。激活芯片时，让一束光沿各条折线路径向外传递，直到外围节点响应。',
